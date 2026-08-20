@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BioRitmo: Neumograma Ultra Sensible v3.7</title>
+  <title>BioRitmo: Neumograma Ultra Sensible v3.8</title>
   <style>
     :root {
       --neon-green: #83ee72;
@@ -40,7 +40,33 @@
       position: relative;
     }
 
-    h2 { color: var(--neon-green); margin-top: 0; margin-bottom: 3px; font-size: 1.5rem; }
+    /* Botón de Inicio en la esquina superior izquierda */
+    .btn-home {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background-color: #2b3a4a;
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+
+    .btn-home:hover {
+      background-color: var(--neon-green);
+      color: #12181b;
+      box-shadow: 0 0 10px rgba(131, 238, 114, 0.4);
+    }
+
+    h2 { color: var(--neon-green); margin-top: 15px; margin-bottom: 3px; font-size: 1.5rem; }
     
     /* Distintivo / Tag Inicial de Propósito */
     .app-tag {
@@ -157,7 +183,7 @@
     .report-table th { background-color: #151b20; color: var(--neon-blue); }
     .report-table td { background-color: #0d1114; }
 
-    /* NOTA DESTACADA ENCANDILANTE */
+    /* NOTA DESTACADA */
     .disclaimer-text {
       font-size: 0.85rem;
       color: #ffffff;
@@ -184,7 +210,7 @@
     @media print {
       body { background-color: #ffffff; color: #000000; padding: 0; }
       .container { box-shadow: none; border: none; max-width: 100%; width: 100%; }
-      .btn-action, .btn-group, .section-box, .subtitle, .status-badge, .metrics-grid, #visualizer, .btn-help, .modal-overlay, .app-tag { display: none !important; }
+      .btn-action, .btn-group, .section-box, .subtitle, .status-badge, .metrics-grid, #visualizer, .btn-help, .modal-overlay, .app-tag, .btn-home { display: none !important; }
       .print-header { display: block !important; text-align: left; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 5px; }
       .strip-preview-box { border: none; background: transparent; overflow: visible; }
       #printableStripImg { width: 100% !important; height: auto !important; }
@@ -195,6 +221,9 @@
 <body>
 
 <div class="container">
+  <!-- Botón INICIO para volver a la página principal -->
+  <a href="../index.html" class="btn-home">🏠 INICIO</a>
+
   <div class="print-header">
     <h1 style="margin:0; font-size:1.5rem;">Registro Neumográfico de Tira Continua</h1>
     <p style="margin:5px 0 0 0; font-size:0.9rem;" id="printInfo">Usuario: -- | Fecha: --</p>
@@ -360,7 +389,6 @@
       </tr>
     </table>
 
-    <!-- NOTA ENCANDILANTE HIGHLIGHTED -->
     <div class="disclaimer-text">
       <strong>⚠️ AVISO IMPORTANTE Y TRANSPARENCIA DE USO:</strong>
       Este informe presenta datos exclusivamente cuantitativos y descriptivos extraídos del flujo de aire para autocontrol, educación y biofeedback respiratorio. <b>No constituye un diagnóstico médico</b> ni reemplaza la consulta o dictamen de un profesional de la salud.
@@ -391,7 +419,7 @@
   let bufferGrabacion = [];
   let timerTiempo = null;
   let segundosGrabados = 0;
-  let limiteTiempoSeg = 60; // Por defecto 1 minuto
+  let limiteTiempoSeg = 60;
 
   const canvasMonitor = document.getElementById('visualizer');
   const ctxMonitor = canvasMonitor.getContext('2d');
@@ -479,7 +507,6 @@
         segundosGrabados++;
         actualizarDisplayTiempo();
 
-        // Parada automática si llega al tiempo límite
         if (limiteTiempoSeg > 0 && segundosGrabados >= limiteTiempoSeg) {
           detenerGrabacion();
         }
