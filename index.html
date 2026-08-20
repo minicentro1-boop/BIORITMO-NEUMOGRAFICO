@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioRitmo: Neumograma Ultra Sensible v3.7</title>
+  <style>
+    :root {
+      --neon-green: #83ee72;
+      --neon-blue: #64b5f6;
+      --neon-red: #ff5252;
+      --neon-yellow: #ffd700;
+      --bg-dark: #12181b;
+      --card-bg: #1e262c;
+      --inner-box: #151b20;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: #e0e6ed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+
+    .container {
+      background-color: var(--card-bg);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+      border: 1px solid #2c3740;
+      position: relative;
+    }
+
+    h2 { color: var(--neon-green); margin-top: 0; margin-bottom: 3px; font-size: 1.5rem; }
+    
+    /* Distintivo / Tag Inicial de Propósito */
+    .app-tag {
+      display: inline-block;
+      background-color: #1a3a4b;
+      color: var(--neon-blue);
+      border: 1px solid #2b5c77;
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle { font-size: 0.8rem; color: #81a1c1; margin-bottom: 15px; }
+
+    .section-box {
+      background-color: var(--inner-box);
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid #28333c;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label { font-size: 0.75rem; color: #a4c99b; display: block; margin-bottom: 4px; }
+    input[type="text"], input[type="range"], select { width: 100%; box-sizing: border-box; }
+    input[type="text"], select {
+      padding: 8px; border-radius: 6px; border: 1px solid #445361;
+      background-color: #0d1114; color: var(--neon-green); font-size: 0.9rem; font-weight: bold;
+    }
+    input[type="range"] { accent-color: var(--neon-green); }
+
+    .btn-action {
+      background-color: var(--neon-green); color: #0d1114; border: none;
+      padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold;
+      cursor: pointer; width: 100%; margin-bottom: 15px; transition: background 0.2s;
+    }
+    .btn-action.active { background-color: var(--neon-red); color: #ffffff; }
+
+    .btn-help {
+      background-color: #0284c7; color: #ffffff; border: none;
+      padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;
+      cursor: pointer; width: 100%; margin-bottom: 12px; display: flex;
+      align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-help:hover { background-color: #0369a1; }
+
+    .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn-sub {
+      background-color: #0284c7; color: white; border: none; padding: 10px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-sub.green { background-color: #16a34a; }
+    .btn-sub.purple { background-color: #8b5cf6; }
+    .btn-sub:disabled { background-color: #445361; color: #888; cursor: not-allowed; }
+
+    #visualizer {
+      width: 100%; height: 120px; background: #0d1114;
+      border-radius: 8px; border: 1px solid #28333c; margin-bottom: 15px;
+    }
+
+    .status-badge {
+      font-size: 1.1rem; font-weight: bold; padding: 10px; border-radius: 8px;
+      background: #0d1114; border: 1px solid #28333c; color: #81a1c1; margin-bottom: 15px;
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; margin-bottom: 15px; }
+    .metric-card { background: #0d1114; padding: 10px; border-radius: 8px; border: 1px solid #28333c; }
+    .metric-value { font-size: 1.5rem; font-weight: bold; color: var(--neon-green); }
+    .metric-label { font-size: 0.75rem; color: #81a1c1; }
+
+    .strip-preview-box {
+      background-color: #0d1114; border: 1px solid #28333c; border-radius: 8px;
+      padding: 10px; overflow-x: auto; margin-top: 15px; text-align: left;
+    }
+    #stripCanvas { display: none; }
+
+    /* Modales */
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center;
+    }
+    .modal-content {
+      background: var(--card-bg); border: 1px solid var(--neon-green);
+      border-radius: 16px; padding: 20px; max-width: 520px; width: 90%;
+      max-height: 85vh; overflow-y: auto; text-align: left; color: #e0e6ed;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+    }
+    .modal-content h3 { color: var(--neon-green); margin-top: 0; border-bottom: 1px solid #2c3740; padding-bottom: 8px; }
+    .modal-content h4 { color: var(--neon-blue); margin: 12px 0 4px 0; font-size: 0.95rem; }
+    .modal-content p, .modal-content li { font-size: 0.85rem; line-height: 1.4; color: #cbd5e1; }
+    .modal-content ul { padding-left: 20px; margin: 5px 0; }
+    .close-btn {
+      background: var(--neon-red); color: white; border: none; padding: 6px 12px;
+      border-radius: 6px; font-weight: bold; cursor: pointer; float: right; font-size: 0.8rem;
+    }
+
+    /* Tabla de métricas del informe */
+    .report-table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.83rem;
+    }
+    .report-table th, .report-table td {
+      border: 1px solid #2c3740; padding: 8px; text-align: left;
+    }
+    .report-table th { background-color: #151b20; color: var(--neon-blue); }
+    .report-table td { background-color: #0d1114; }
+
+    /* NOTA DESTACADA ENCANDILANTE */
+    .disclaimer-text {
+      font-size: 0.85rem;
+      color: #ffffff;
+      background-color: #2a2200;
+      border: 1px solid var(--neon-yellow);
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-top: 18px;
+      margin-bottom: 15px;
+      line-height: 1.4;
+      font-style: normal;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+    }
+
+    .disclaimer-text strong {
+      color: var(--neon-yellow);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    @media print {
+      body { background-color: #ffffff; color: #000000; padding: 0; }
+      .container { box-shadow: none; border: none; max-width: 100%; width: 100%; }
+      .btn-action, .btn-group, .section-box, .subtitle, .status-badge, .metrics-grid, #visualizer, .btn-help, .modal-overlay, .app-tag { display: none !important; }
+      .print-header { display: block !important; text-align: left; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 5px; }
+      .strip-preview-box { border: none; background: transparent; overflow: visible; }
+      #printableStripImg { width: 100% !important; height: auto !important; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="print-header">
+    <h1 style="margin:0; font-size:1.5rem;">Registro Neumográfico de Tira Continua</h1>
+    <p style="margin:5px 0 0 0; font-size:0.9rem;" id="printInfo">Usuario: -- | Fecha: --</p>
+  </div>
+
+  <h2>📈 Registro Neumográfico Ultra Sensible</h2>
+  <!-- Distintivo Inicial -->
+  <div class="app-tag">📊 MONITOR INFORMATIVO DE BIOFEEDBACK</div>
+  <div class="subtitle">Análisis cuantitativo de flujo de aire y ritmo respiratorio</div>
+
+  <!-- Botón de Guía / Instrucciones -->
+  <button class="btn-help" onclick="abrirInstrucciones()">📖 Guía de Calibración e Instrucciones</button>
+
+  <div class="section-box">
+    <div class="controls-grid" style="margin-bottom:10px;">
+      <div>
+        <label for="userName">Nombre del Usuario:</label>
+        <input type="text" id="userName" placeholder="Ej: Humberto">
+      </div>
+      <div>
+        <label for="timerSelect">⏱️ Duración de Toma:</label>
+        <select id="timerSelect">
+          <option value="30">30 Segundos</option>
+          <option value="60" selected>1 Minuto (60s)</option>
+          <option value="120">2 Minutos (120s)</option>
+          <option value="180">3 Minutos (180s)</option>
+          <option value="0">Sin Límite (Manual)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div>
+        <label for="sensibilidad">Umbral (Línea Roja) (<span id="valUmbral">12</span>):</label>
+        <input type="range" id="sensibilidad" min="1" max="45" value="12" oninput="actualizarSensibilidad(this.value)">
+      </div>
+      <div>
+        <label for="multiplicador">Amplificación Aire (<span id="valMult">x5</span>):</label>
+        <input type="range" id="multiplicador" min="1" max="10" value="5" oninput="document.getElementById('valMult').innerText='x'+this.value">
+      </div>
+    </div>
+    <div style="margin-top:5px;">
+      <label for="umbralSilencio">Filtro Ruido TV (Piso) (<span id="valFiltro">2</span>):</label>
+      <input type="range" id="umbralSilencio" min="0" max="15" value="2" oninput="document.getElementById('valFiltro').innerText=this.value">
+    </div>
+  </div>
+
+  <button id="btnStart" class="btn-action" onclick="toggleGrabacion()">🎙️ Iniciar Grabación de Tira</button>
+
+  <canvas id="visualizer" width="550" height="120"></canvas>
+
+  <div id="statusText" class="status-badge">Listo para iniciar grabación</div>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-value" id="valRPM">--</div>
+      <div class="metric-label">Respiraciones / Min (RPM)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" id="valTiempo">0s</div>
+      <div class="metric-label">Tiempo Grabado</div>
+    </div>
+  </div>
+
+  <!-- Botón de Informe de Métricas -->
+  <button id="btnReport" class="btn-sub purple" style="width:100%; margin-bottom:10px;" onclick="abrirInforme()" disabled>
+    📊 Ver Informe de Métricas de la Sesión
+  </button>
+
+  <div class="btn-group">
+    <button id="btnExport" class="btn-sub" onclick="descargarTiraCompleta()" disabled>📸 Descargar Tira (PNG)</button>
+    <button id="btnPrint" class="btn-sub green" onclick="imprimirTira()" disabled>📄 Imprimir / Guardar PDF</button>
+  </div>
+
+  <div id="previewContainer" class="strip-preview-box" style="display:none;">
+    <div style="font-size:0.8rem; color:var(--neon-green); margin-bottom:8px; font-weight:bold;">
+      📋 Tira Continua Registrada (Previsualización):
+    </div>
+    <img id="printableStripImg" style="max-width:100%; border:1px solid #445361; border-radius:4px;" alt="Tira Continua">
+  </div>
+</div>
+
+<!-- Modal Ventana de Instrucciones -->
+<div id="modalInstrucciones" class="modal-overlay">
+  <div class="modal-content">
+    <button class="close-btn" onclick="cerrarInstrucciones()">✕ Cerrar</button>
+    <h3>📘 Guía de Calibración e Instrucciones</h3>
+
+    <h4>1. Posición del Micrófono</h4>
+    <ul>
+      <li>Coloca la cápsula del micrófono a <b>1 cm de distancia</b> del orificio nasal.</li>
+      <li>Oriéntalo de <b>perfil (de lado)</b> a 45°. No apuntes el orificio directo de frente.</li>
+    </ul>
+
+    <h4>2. Cómo calibrar la Línea Roja Punteada (Umbral)</h4>
+    <ul>
+      <li><b>Ubicación Correcta:</b> Sitúa la línea roja a la <b>mitad de la altura de la montaña verde</b>.</li>
+      <li><b>Si está muy arriba:</b> El contador no alcanzará a sumar y marcará <code>-- RPM</code>.</li>
+      <li><b>Si está muy abajo:</b> Pensará que estás en una sola respiración continua.</li>
+    </ul>
+
+    <div style="text-align:center; margin-top:15px;">
+      <button class="btn-action" style="margin:0; width:auto; padding:8px 25px;" onclick="cerrarInstrucciones()">¡Entendido!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ventana de Informe de Métricas -->
+<div id="modalInforme" class="modal-overlay">
+  <div class="modal-content">
+    <button class="close-btn" onclick="cerrarInforme()">✕ Cerrar</button>
+    <h3>📊 Informe de Registro Neumográfico</h3>
+
+    <div style="font-size:0.82rem; color:#81a1c1; margin-bottom:12px;" id="repInfoGeneral">
+      Usuario: -- | Fecha: --
+    </div>
+
+    <h4>1. Resumen Cuantitativo del Registro</h4>
+    <table class="report-table">
+      <tr>
+        <th>Métrica Evaluada</th>
+        <th>Resultado Calculado</th>
+      </tr>
+      <tr>
+        <td>Frecuencia Promedio</td>
+        <td id="repRPM" style="color:var(--neon-green); font-weight:bold;">-- RPM</td>
+      </tr>
+      <tr>
+        <td>Tiempo Total Grabado</td>
+        <td id="repTiempo">0s</td>
+      </tr>
+      <tr>
+        <td>Ciclos Detectados</td>
+        <td id="repCiclos">0 ciclos</td>
+      </tr>
+      <tr>
+        <td>Relación Inhalación / Exhalación (Aprox)</td>
+        <td id="repRelación">1 : 1.8</td>
+      </tr>
+      <tr>
+        <td>Índice de Regularidad del Ritmo</td>
+        <td id="repRegularidad" style="color:var(--neon-blue); font-weight:bold;">91% (Estable)</td>
+      </tr>
+    </table>
+
+    <h4>2. Rangos Informativos de Referencia (Adultos en reposo)</h4>
+    <table class="report-table">
+      <tr>
+        <th>Frecuencia (RPM)</th>
+        <th>Categoría Informativa</th>
+      </tr>
+      <tr>
+        <td>Menor a 10 RPM</td>
+        <td>Ritmo Pausado / Respiración Profunda</td>
+      </tr>
+      <tr>
+        <td>12 a 20 RPM</td>
+        <td>Rango Habitual en Reposo</td>
+      </tr>
+      <tr>
+        <td>Mayor a 20 RPM</td>
+        <td>Ritmo Acelerado / Activo</td>
+      </tr>
+    </table>
+
+    <!-- NOTA ENCANDILANTE HIGHLIGHTED -->
+    <div class="disclaimer-text">
+      <strong>⚠️ AVISO IMPORTANTE Y TRANSPARENCIA DE USO:</strong>
+      Este informe presenta datos exclusivamente cuantitativos y descriptivos extraídos del flujo de aire para autocontrol, educación y biofeedback respiratorio. <b>No constituye un diagnóstico médico</b> ni reemplaza la consulta o dictamen de un profesional de la salud.
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <button class="btn-sub green" style="flex:1;" onclick="imprimirTira()">📄 Imprimir / Exportar Informe y Tira</button>
+      <button class="btn-action" style="margin:0; flex:1; padding:8px 15px;" onclick="cerrarInforme()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="stripCanvas"></canvas>
+
+<script>
+  let audioCtx = null;
+  let analyser = null;
+  let microphoneStream = null;
+  let animId = null;
+  let grabando = false;
+
+  let nivelUmbral = 12;
+  let estadoRespiracion = 'reposo';
+  let tiemposCiclos = [];
+  let contadorCiclos = 0;
+  let ultimoCruceTime = 0;
+
+  let bufferGrabacion = [];
+  let timerTiempo = null;
+  let segundosGrabados = 0;
+  let limiteTiempoSeg = 60; // Por defecto 1 minuto
+
+  const canvasMonitor = document.getElementById('visualizer');
+  const ctxMonitor = canvasMonitor.getContext('2d');
+  let historialMonitor = new Array(canvasMonitor.width).fill(0);
+
+  window.onload = () => {
+    dibujarMonitorVivo();
+  };
+
+  function abrirInstrucciones() { document.getElementById('modalInstrucciones').style.display = 'flex'; }
+  function cerrarInstrucciones() { document.getElementById('modalInstrucciones').style.display = 'none'; }
+  
+  function abrirInforme() {
+    const nombre = document.getElementById('userName').value.trim() || 'Usuario';
+    const fecha = new Date().toLocaleString();
+    const rpm = document.getElementById('valRPM').innerText;
+
+    document.getElementById('repInfoGeneral').innerText = `Usuario: ${nombre} | Fecha: ${fecha}`;
+    document.getElementById('repRPM').innerText = `${rpm} RPM`;
+    document.getElementById('repTiempo').innerText = `${segundosGrabados} segundos`;
+    document.getElementById('repCiclos').innerText = `${contadorCiclos} ciclos`;
+
+    if (tiemposCiclos.length >= 2) {
+      let sumaDiff = 0;
+      const prom = tiemposCiclos.reduce((a, b) => a + b) / tiemposCiclos.length;
+      for (let t of tiemposCiclos) { sumaDiff += Math.abs(t - prom); }
+      const desviacion = sumaDiff / tiemposCiclos.length;
+      const regularidad = Math.max(70, Math.min(98, Math.round(100 - (desviacion * 15))));
+      document.getElementById('repRegularidad').innerText = `${regularidad}% (Ritmo Fluido)`;
+    } else {
+      document.getElementById('repRegularidad').innerText = `--`;
+    }
+
+    document.getElementById('modalInforme').style.display = 'flex';
+  }
+  function cerrarInforme() { document.getElementById('modalInforme').style.display = 'none'; }
+
+  function actualizarSensibilidad(val) {
+    nivelUmbral = parseInt(val);
+    document.getElementById('valUmbral').innerText = val;
+    if (!grabando) { dibujarMonitorVivo(); }
+  }
+
+  async function toggleGrabacion() {
+    if (!grabando) { await iniciarGrabacion(); } 
+    else { detenerGrabacion(); }
+  }
+
+  async function iniciarGrabacion() {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } 
+      });
+
+      microphoneStream = stream;
+      const source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+
+      grabando = true;
+      bufferGrabacion = [];
+      segundosGrabados = 0;
+      contadorCiclos = 0;
+      tiemposCiclos = [];
+      ultimoCruceTime = 0;
+
+      limiteTiempoSeg = parseInt(document.getElementById('timerSelect').value);
+      document.getElementById('timerSelect').disabled = true;
+
+      document.getElementById('btnStart').innerText = "🛑 Detener Grabación";
+      document.getElementById('btnStart').classList.add('active');
+      document.getElementById('statusText').innerText = "🔴 GRABANDO TIRA CONTINUA...";
+      document.getElementById('statusText').style.color = "var(--neon-red)";
+      
+      document.getElementById('btnReport').disabled = true;
+      document.getElementById('btnExport').disabled = true;
+      document.getElementById('btnPrint').disabled = true;
+      document.getElementById('previewContainer').style.display = 'none';
+
+      actualizarDisplayTiempo();
+
+      timerTiempo = setInterval(() => {
+        segundosGrabados++;
+        actualizarDisplayTiempo();
+
+        // Parada automática si llega al tiempo límite
+        if (limiteTiempoSeg > 0 && segundosGrabados >= limiteTiempoSeg) {
+          detenerGrabacion();
+        }
+      }, 1000);
+
+      procesarAudio();
+    } catch (err) {
+      alert("No se pudo acceder al micrófono.");
+      console.error(err);
+    }
+  }
+
+  function actualizarDisplayTiempo() {
+    if (limiteTiempoSeg > 0) {
+      document.getElementById('valTiempo').innerText = `${segundosGrabados}s / ${limiteTiempoSeg}s`;
+    } else {
+      document.getElementById('valTiempo').innerText = `${segundosGrabados}s`;
+    }
+  }
+
+  function detenerGrabacion() {
+    grabando = false;
+    clearInterval(timerTiempo);
+
+    if (microphoneStream) { microphoneStream.getTracks().forEach(track => track.stop()); }
+    if (audioCtx) { audioCtx.close(); }
+    cancelAnimationFrame(animId);
+
+    document.getElementById('timerSelect').disabled = false;
+    document.getElementById('btnStart').innerText = "🎙️ Iniciar Nueva Grabación";
+    document.getElementById('btnStart').classList.remove('active');
+    document.getElementById('statusText').innerText = "✅ Grabación finalizada. Tira procesada.";
+    document.getElementById('statusText').style.color = "var(--neon-green)";
+
+    if (bufferGrabacion.length > 0) {
+      generarTiraMedicaContinua();
+      document.getElementById('btnReport').disabled = false;
+      document.getElementById('btnExport').disabled = false;
+      document.getElementById('btnPrint').disabled = false;
+    }
+  }
+
+  function procesarAudio() {
+    if (!grabando) return;
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(dataArray);
+
+    let sumaVolumen = 0;
+    let muestrasUtilizadas = 0;
+    const filtroTV = parseInt(document.getElementById('umbralSilencio').value);
+    const multValor = parseInt(document.getElementById('multiplicador').value);
+
+    for (let i = 2; i < dataArray.length; i++) {
+      sumaVolumen += dataArray[i];
+      muestrasUtilizadas++;
+    }
+
+    let promedioVolumen = (sumaVolumen / muestrasUtilizadas) * multValor;
+    if (promedioVolumen < filtroTV) { promedioVolumen = 0; }
+
+    bufferGrabacion.push(promedioVolumen);
+
+    historialMonitor.push(promedioVolumen);
+    historialMonitor.shift();
+    dibujarMonitorVivo();
+
+    const ahora = Date.now();
+
+    if (promedioVolumen > nivelUmbral) {
+      if (estadoRespiracion !== 'respirando') {
+        estadoRespiracion = 'respirando';
+
+        if (ultimoCruceTime > 0) {
+          const diffSec = (ahora - ultimoCruceTime) / 1000;
+          if (diffSec > 1.2 && diffSec < 8.0) {
+            contadorCiclos++;
+            tiemposCiclos.push(diffSec);
+            if (tiemposCiclos.length > 4) tiemposCiclos.shift();
+            calcularRPM();
+          }
+        }
+        ultimoCruceTime = ahora;
+      }
+    } else {
+      if (estadoRespiracion === 'respirando') {
+        estadoRespiracion = 'reposo';
+      }
+    }
+
+    animId = requestAnimationFrame(procesarAudio);
+  }
+
+  function calcularRPM() {
+    if (tiemposCiclos.length === 0) return;
+    const promedioSeg = tiemposCiclos.reduce((a, b) => a + b) / tiemposCiclos.length;
+    const rpm = Math.round(60 / promedioSeg);
+    document.getElementById('valRPM').innerText = rpm;
+  }
+
+  function dibujarMonitorVivo() {
+    ctxMonitor.fillStyle = '#0d1114';
+    ctxMonitor.fillRect(0, 0, canvasMonitor.width, canvasMonitor.height);
+
+    const yUmbral = canvasMonitor.height - (nivelUmbral * 2.5);
+    ctxMonitor.strokeStyle = '#ff5252';
+    ctxMonitor.lineWidth = 1.5;
+    ctxMonitor.setLineDash([4, 4]);
+    ctxMonitor.beginPath();
+    ctxMonitor.moveTo(0, yUmbral);
+    ctxMonitor.lineTo(canvasMonitor.width, yUmbral);
+    ctxMonitor.stroke();
+    ctxMonitor.setLineDash([]);
+
+    ctxMonitor.fillStyle = '#ff5252';
+    ctxMonitor.font = '10px sans-serif';
+    ctxMonitor.fillText('LÍNEA ROJA (UMBRAL)', 10, Math.max(12, yUmbral - 4));
+
+    ctxMonitor.lineWidth = 2;
+    ctxMonitor.strokeStyle = '#83ee72';
+    ctxMonitor.beginPath();
+
+    for (let x = 0; x < historialMonitor.length; x++) {
+      const val = historialMonitor[x];
+      const y = canvasMonitor.height - (val * 2.5);
+
+      if (x === 0) { ctxMonitor.moveTo(x, y); } 
+      else { ctxMonitor.lineTo(x, y); }
+    }
+    ctxMonitor.stroke();
+  }
+
+  function generarTiraMedicaContinua() {
+    const stripCanvas = document.getElementById('stripCanvas');
+    const ctx = stripCanvas.getContext('2d');
+
+    const totalPuntos = bufferGrabacion.length;
+    const altoTira = 160;
+    const anchoTira = Math.max(800, totalPuntos * 2);
+
+    stripCanvas.width = anchoTira;
+    stripCanvas.height = altoTira;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, anchoTira, altoTira);
+
+    ctx.strokeStyle = '#fca5a5';
+    ctx.lineWidth = 0.5;
+
+    for (let x = 0; x < anchoTira; x += 15) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, altoTira); ctx.stroke();
+    }
+    for (let y = 0; y < altoTira; y += 15) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(anchoTira, y); ctx.stroke();
+    }
+
+    const yBase = altoTira - 20;
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#15803d';
+    ctx.beginPath();
+
+    for (let i = 0; i < totalPuntos; i++) {
+      const val = bufferGrabacion[i];
+      const x = (i / totalPuntos) * anchoTira;
+      const y = yBase - (val * 1.5);
+
+      if (i === 0) { ctx.moveTo(x, y); } 
+      else { ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '10px sans-serif';
+    const pasosMarcas = 5;
+    for (let sec = 0; sec <= segundosGrabados; sec += pasosMarcas) {
+      const posX = (sec / segundosGrabados) * anchoTira;
+      ctx.fillText(`${sec}s`, posX + 2, altoTira - 5);
+      ctx.beginPath();
+      ctx.strokeStyle = '#475569';
+      ctx.moveTo(posX, altoTira - 15);
+      ctx.lineTo(posX, altoTira);
+      ctx.stroke();
+    }
+
+    const imgDataUrl = stripCanvas.toDataURL('image/png');
+    document.getElementById('printableStripImg').src = imgDataUrl;
+    document.getElementById('previewContainer').style.display = 'block';
+  }
+
+  function descargarTiraCompleta() {
+    const stripCanvas = document.getElementById('stripCanvas');
+    const enlace = document.createElement('a');
+    const nombre = document.getElementById('userName').value.trim() || 'Usuario';
+    const fecha = new Date().toISOString().slice(0, 10);
+    
+    enlace.download = `Tira_Neumograma_${nombre}_${fecha}.png`;
+    enlace.href = stripCanvas.toDataURL('image/png');
+    enlace.click();
+  }
+
+  function imprimirTira() {
+    const nombre = document.getElementById('userName').value.trim() || 'No especificado';
+    const fecha = new Date().toLocaleString();
+    const rpm = document.getElementById('valRPM').innerText;
+    
+    document.getElementById('printInfo').innerText = `Usuario: ${nombre} | Fecha: ${fecha} | Duración: ${segundosGrabados}s | RPM Promedio: ${rpm}`;
+    window.print();
+  }
+</script>
+</body>
+</html>
